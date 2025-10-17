@@ -1,0 +1,110 @@
+Creacion de Tablas 
+
+CREATE TABLE departamentos (
+    id INT PRIMARY KEY,
+    nombre VARCHAR(50)
+);
+
+CREATE TABLE empleados (
+    id INT PRIMARY KEY,
+    nombre VARCHAR(50),
+    salario DECIMAL(10,2),
+    departamento_id INT,
+    FOREIGN KEY (departamento_id) REFERENCES departamentos(id)
+);
+
+
+
+
+CREATE TABLE proyectos (
+    id INT PRIMARY KEY,
+    nombre VARCHAR(50),
+    departamento_id INT,
+    FOREIGN KEY (departamento_id) REFERENCES departamentos(id)
+);
+
+Insercion de datos  
+
+Departamaentos
+INSERT INTO departamentos (id, nombre) VALUES
+(1, 'TI'),
+(2, 'Recursos Humanos'),
+(3, 'Marketing'),
+(4, 'Finanzas'),
+(5, 'Logística'),
+(6, 'Legal'),
+(7, 'Compras'),
+(8, 'Investigación'),
+(9, 'Producción'),
+(10, 'Calidad');
+
+
+-- Empleados
+INSERT INTO empleados (id, nombre, salario, departamento_id) VALUES
+(1, 'Ana Pérez', 2500.00, 1),
+(2, 'Luis Gómez', 3000.00, 1),
+(3, 'Carla Ruiz', 2200.00, 2),
+(4, 'Daniel Torres', 2100.00, 2),
+(5, 'José Sánchez', 2800.00, 1),
+(6, 'María López', 1900.00, 3),
+(7, 'Fernando Castillo', 3200.00, 1),
+(8, 'Andrea Morales', 2700.00, 4),
+(9, 'Ricardo Vargas', 2600.00, 5),
+(10, 'Valeria Chávez', 2400.00, 6),
+(11, 'Luis Torres', 2900.00, 7),
+(12, 'Paula Córdova', 3100.00, 8),
+(13, 'Héctor Almeida', 2800.00, 9);
+
+
+
+-- Proyectos (solo ejemplo)
+INSERT INTO proyectos (id, nombre, departamento_id) VALUES
+(1, 'Proyecto Alpha', 1),
+(2, 'Proyecto Beta', 2),
+(3, 'Proyecto Gamma', 1),
+(4, 'Proyecto Delta', 4),
+(5, 'Proyecto Épsilon', 5),
+(6, 'Proyecto Zeta', 6),
+(7, 'Proyecto Eta', 7),
+(8, 'Proyecto Theta', 8),
+(9, 'Proyecto Iota', 9),
+(10, 'Proyecto Kappa', 10);
+
+
+
+
+Consultas con subconsultas
+
+select * 
+FROM empleados 
+where saladio > (select avg(salario)
+		from empleados);
+
+-- b) Departamentos sin empleados
+-- Lista los departamentos que no tienen empleados asignados
+SELECT nombre
+FROM departamentos
+WHERE id NOT IN (SELECT DISTINCT departamento_id FROM empleados);
+
+-- c) Empleado con salario más alto
+-- Muestra el nombre y salario del empleado con salario máximo
+SELECT nombre, salario
+FROM empleados
+WHERE salario = (SELECT MAX(salario) FROM empleados);
+
+-- d) Salario promedio por departamento
+-- Para cada empleado, muestra nombre, salario y salario promedio de su departamento
+SELECT e.nombre, e.salario,
+       (SELECT AVG(salario)
+        FROM empleados
+        WHERE departamento_id = e.departamento_id) AS salario_promedio_departamento
+FROM empleados e;
+
+-- e) Departamentos con promedio mayor al promedio general
+-- Lista departamentos cuyo promedio de salario es mayor al promedio general de la empresa
+SELECT d.nombre,
+       AVG(e.salario) AS promedio_departamento
+FROM departamentos d
+JOIN empleados e ON d.id = e.departamento_id
+GROUP BY d.id, d.nombre
+HAVING AVG(e.salario) > (SELECT AVG(salario) FROM empleados);

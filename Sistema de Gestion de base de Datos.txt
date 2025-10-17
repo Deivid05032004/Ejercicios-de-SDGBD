@@ -1,0 +1,399 @@
+Sistema de Gestion de base de datos Clase 12
+
+Examen 1: 29/09/2025
+Examen 2: 13/10/2025
+
+
+GBDD
+
+-Latencia 
+-Tolerancia a fallos 
+-Escalabilidad y autonomía 
+
+
+Se deben manejar de forma transparente(se debe hacer lo mismo) los datos
+
+
+
+BDD
+-Surgido por los avances producidos en la tecnología de las redes 
+-Es un tipo de BD virtuales , cuyos componentes están almacenados en distantas partes 
+
+SBDD(Nube)
+SGBD(Sistema de Gestión de dada de datos )
+SO(Clientes)
+Red
+---------------------------------------------------------------------
+La base datos distribuidas
+
+Una base de datos distribuida o por sus siglas en Ingles, la podemos entender como una base de datos tradicional, dividida en diferentes partes.
+Un sistema de administracion de bases de datos distribuidas o por sus siglas en Ingles DDBMS, rige el almacenamiento y procesamiento de datos logicamente relacionados a traves de computadoras.
+
+Componentes:
+-Estaciones de trabajo (sitios y nodos)
+-Componentes de software (gestores de base de datos) y hatware (Servidoress, computadores de baja, media y alta gama)
+-Medios de comunicacion (La red)
+-El procesador de transacciones (Esta en el sistema de gestion de base de datos, condifgurado por el administrador de base de datos)
+-El procesador de datos (Se encuentra en el servidor).
+
+Caractetisticas de sistema de gestion de base de datos distribuidas
+1.- Recibe la solicitud de un usuario
+2.- validar, analizar y descompone la solicitud operacione matematias o logiacas
+3.- Descompone la solicitud en varias operaciones
+4.- Buesca, localiza, analiza, lee y valida los datos (Procesador de transacciones)
+5.- Garantiza la consistencia y seguridad y la integridad (Routers, switch)
+6.- Valida los datos de conformidad con las condiciones, si las hay, epecificadas (Consulas en el SMBD)
+7.- Presenta los datos seleccionados en el formato requerido
+8.- Todas las actiovidades deben ser tranparentes 
+
+Clasificacion de las BDD:
+Clasificaion de Peter Rob en 2004
+La BD se clasifican con base en como los datos son soportados de los procesos y datos son soportados 
+
+Proceso en un solo sitio -> Un solo proceso DBMS anfitrio (No aplicable, requiere procecos multiples)
+Procesos en multiples sitios -> Servidor de archivos, Varios DBMS de Lan (DDBMS cliente/Servidor)
+
+Nota:
+-Procesamiento en un solo sitio y datos en un solo sitio SPSD -> Transparencia, una sola peticion
+-Procesamiento en un solo sitio y datos en un solo sitio MPSD -> La red esta mejor gestionada, Multiples peticiones
+
+Esenario procesamiento en sitios multiples y datos en sitios multiples 
+
+Prosesamioentos de sitios multiples y datos en sitios multiples ((SMBDD) Homogenias)
+Ptocesamiento en sitios multiples y datos en sitios multiples ((SMBDD) Heterogenias)
+
+Ventajas:
+-Los datos se localizan cerca del sitio de mayor demanda
+-Acceso mas rapido a los datos
+-Procesamiento mas rapido de los datos
+-Facilita el crecimiento
+-Comunicaciones mejoradas
+-Costos de operacion rediciodos
+-Interface de usuario facil de usar
+-Menos peligro de falla en un solo punto
+-Independencia de procesador.
+
+Probelmas;
+-El rendimeinto puede afectarse por la carga de trabajo
+-La confiabilidad de los sistemas distribuidos, por la complejidad de los componentes, red, ordenadores, almacenamiento
+-Por mayor complejidad, asltos gatos de construccion y mantenimeinto
+-Mayor complejidad en el disseño y construccion de sistema
+
+Niveles de transaparencia
+
+-La transaparecnia se puede entender como la separecion de la semantica de alto nivel de un sistema de los aspectos de bajo nivel relacionados a la implementacion del mismo.
+-Tiene la propiedad comoun de aserle sentir al usuario que es el unico que esta usando la base de datos distribuida
+
+TRANSPARENCIA DE DISTRIBUCION -> Permite manejar una base de datos fisicamente dispercia como si fuera centralizada (transaparencia de fragmentacion, ubicacion, ubicacion local)
+aqui se encuentra la base de datos.
+
+TRANSPARENCIA DE REPLICACION -> 
+TRANSPARENCIA DE TRANSACCION 
+TRANSPARENCIA DE DISTRIBUCION 
+INDEPENDENCIA DE DATOS 
+DATOS
+
+-------------------------------------------------------------------
+UNIVERSIDAD
+
+CREATE USER UNIVERSIDAD IDENTIFIED BY  UTA;
+GRANT CONNECT, RESOURCE, UNLIMITED TABLESPACE TO UNIVERSIDAD;
+
+CREATE TABLE CAMPUS 
+(ID_CAM VARCHAR(10) PRIMARY KEY,
+ NOMBRE_CAMPUS VARCHAR (20) NOT NULL,
+UBUCACION VARCHAR(30) NOT NULL);
+INSERT INTO CAMPUS VALUES ('CAMP1','CAMPUS HINGAHURCO0','HINGAHURCO');
+INSERT INTO CAMPUS VALUES ('CAMP2','CAMPUS HUACHI','HUACHI');
+INSERT INTO CAMPUS VALUES ('CAMP3','CAMPUS QUEROCHACA','QUEROCHACA');
+
+CREATE TABLE CARRERAS
+ (ID_CAR VARCHAR(10) PRIMARY KEY,
+ NOMBRE_CARRERA VARCHAR(20) NOT NULL,
+CUPOS NUMBER NOT NULL,
+ID_CAMPUS_PER REFERENCES CAMPUS (ID_CAM));
+
+INSERT INTO CARRERAS VALUES ('CAR1','TECNOLOGIAS DE LA INFORMACION','20','CAMP2');
+INSERT INTO CARRERAS VALUES ('CAR2','TELECOMUNICACIONES','15','CAMP2');
+INSERT INTO CARRERAS VALUES ('CAR3','INGENIERIA INDUSTRIAL','10','CAMP2');
+
+INSERT INTO CARRERAS VALUES ('CAR4','MEDICINA','25','CAMP1');
+INSERT INTO CARRERAS VALUES ('CAR5','ENFERMERIA','30','CAMP1');
+INSERT INTO CARRERAS VALUES ('CAR6','AUXILIAR','15','CAMP1');
+
+INSERT INTO CARRERAS VALUES ('CAR7','AGRONOMIA','16','CAMP3');
+INSERT INTO CARRERAS VALUES ('CAR8','VETERINARIA','22','CAMP3');
+INSERT INTO CARRERAS VALUES ('CAR9','BIOTECNOLOGIA','26','CAMP3');
+
+
+SELECT NOMBRE_CARRERA
+FROM CARRERAS
+WHERE ID_CAMPUS_PER = 'CAMP1';
+
+SELECT NOMBRE_CARRERA
+FROM CARRERAS
+WHERE CUPOS > 20;
+
+SELECT NOMBRE_CARRERA
+FROM CARRERAS
+WHERE ID_CAMPUS_PER = 'CAMP1' AND CUPOS = (SELECT MAX(C.CUPOS)
+						FROM CARRERAS C
+						WHERE C.ID_CAMPUS_PER = 'CAMP1')
+UNION
+SELECT NOMBRE_CARRERA
+FROM CARRERAS
+WHERE ID_CAMPUS_PER = 'CAMP2' AND CUPOS = (SELECT MAX(C.CUPOS)
+						FROM CARRERAS C
+						WHERE C.ID_CAMPUS_PER = 'CAMP2')
+UNION
+SELECT NOMBRE_CARRERA
+FROM CARRERAS
+WHERE ID_CAMPUS_PER = 'CAMP3' AND CUPOS = (SELECT MAX(C.CUPOS)
+						FROM CARRERAS C
+						WHERE C.ID_CAMPUS_PER = 'CAMP3')
+;
+
+
+La transaprencia de distribucion es soportada por el catalago de datos distribuidos. El DDC contiene la informacion de toda la base de datos
+tal y como la ve el administrador 
+
+
+/* ==================================================
+   BASE DE DATOS DISTRIBUIDA – FORMATO SIMPLE
+   ================================================== */
+
+/* ===== CREACIÓN DE USUARIOS ===== */
+CREATE USER HUACHI IDENTIFIED BY HUACHI;
+GRANT CONNECT, RESOURCE, UNLIMITED TABLESPACE TO HUACHI;
+
+CREATE USER INGAHURCO IDENTIFIED BY INGAHURCO;
+GRANT CONNECT, RESOURCE, UNLIMITED TABLESPACE TO INGAHURCO;
+
+CREATE USER QUEROCHACA IDENTIFIED BY QUEROCHACA;
+GRANT CONNECT, RESOURCE, UNLIMITED TABLESPACE TO QUEROCHACA;
+
+CREATE USER GLOBAL IDENTIFIED BY GLOBAL;
+GRANT CONNECT, RESOURCE, UNLIMITED TABLESPACE TO GLOBAL;
+
+
+/* ==================================================
+   TABLAS Y DATOS EN CADA SITIO
+   ================================================== */
+
+/* ===== TABLA CARRERAS (replicada en todos los sitios) ===== */
+CREATE TABLE HUACHI.CARRERAS (
+    ID_CAR VARCHAR(10) PRIMARY KEY,
+    NOMBRE_CARRERA VARCHAR(40),
+    NIVEL VARCHAR(20),
+    MODALIDAD VARCHAR(20),
+    CODIGO_SNIESE VARCHAR(20),
+    DURACION_SEM NUMBER
+);
+
+CREATE TABLE INGAHURCO.CARRERAS AS SELECT * FROM HUACHI.CARRERAS WHERE 1=0;
+CREATE TABLE QUEROCHACA.CARRERAS AS SELECT * FROM HUACHI.CARRERAS WHERE 1=0;
+
+/* Insertar carreras (replicadas en todos los sitios) */
+INSERT INTO HUACHI.CARRERAS VALUES ('CAR1','Ingeniería en Sistemas','Pregrado','Presencial','UTA-IS',10);
+INSERT INTO HUACHI.CARRERAS VALUES ('CAR2','Ingeniería Civil','Pregrado','Presencial','UTA-IC',10);
+INSERT INTO HUACHI.CARRERAS VALUES ('CAR3','Administración de Empresas','Pregrado','Híbrida','UTA-AE',8);
+INSERT INTO HUACHI.CARRERAS VALUES ('CAR4','Enfermería','Pregrado','Presencial','UTA-ENF',10);
+
+INSERT INTO INGAHURCO.CARRERAS SELECT * FROM HUACHI.CARRERAS;
+INSERT INTO QUEROCHACA.CARRERAS SELECT * FROM HUACHI.CARRERAS;
+
+
+/* ===== TABLA EXTENSIONES (fragmentada por campus) ===== */
+CREATE TABLE HUACHI.EXTENSIONES (
+    ID_EXT VARCHAR(10) PRIMARY KEY,
+    NOMBRE VARCHAR(60),
+    CAMPUS VARCHAR(30),
+    CIUDAD VARCHAR(30),
+    DIRECCION VARCHAR(100),
+    TELEFONO VARCHAR(20)
+);
+
+CREATE TABLE INGAHURCO.EXTENSIONES AS SELECT * FROM HUACHI.EXTENSIONES WHERE 1=0;
+CREATE TABLE QUEROCHACA.EXTENSIONES AS SELECT * FROM HUACHI.EXTENSIONES WHERE 1=0;
+
+/* Insertar extensiones */
+INSERT INTO HUACHI.EXTENSIONES VALUES ('EXT1','Universidad Técnica de Ambato - Campus Huachi','Huachi','Ambato','Av. Los Chasquis s/n','(03)299-0001');
+INSERT INTO INGAHURCO.EXTENSIONES VALUES ('EXT2','Universidad Técnica de Ambato - Campus Ingahurco','Ingahurco','Ambato','Av. Colombia y Chile','(03)299-0002');
+INSERT INTO QUEROCHACA.EXTENSIONES VALUES ('EXT3','Universidad Técnica de Ambato - Campus Querochaca','Querochaca','Cevallos','Vía a Quero km 2','(03)299-0003');
+
+
+/* ===== TABLA OFERTA_CARRERA (fragmentada por campus) ===== */
+CREATE TABLE HUACHI.OFERTA_CARRERA (
+    ID_OFE VARCHAR(10) PRIMARY KEY,
+    ID_EXT VARCHAR(10),
+    ID_CAR VARCHAR(10),
+    JORNADA VARCHAR(20),
+    CUPO NUMBER,
+    ESTADO VARCHAR(20)
+);
+
+CREATE TABLE INGAHURCO.OFERTA_CARRERA AS SELECT * FROM HUACHI.OFERTA_CARRERA WHERE 1=0;
+CREATE TABLE QUEROCHACA.OFERTA_CARRERA AS SELECT * FROM HUACHI.OFERTA_CARRERA WHERE 1=0;
+
+/* Insertar ofertas */
+INSERT INTO HUACHI.OFERTA_CARRERA VALUES ('OFE1','EXT1','CAR1','Matutina',60,'Activa');
+INSERT INTO HUACHI.OFERTA_CARRERA VALUES ('OFE2','EXT1','CAR3','Nocturna',40,'Activa');
+
+INSERT INTO INGAHURCO.OFERTA_CARRERA VALUES ('OFE3','EXT2','CAR2','Matutina',50,'Activa');
+INSERT INTO INGAHURCO.OFERTA_CARRERA VALUES ('OFE4','EXT2','CAR1','Vespertina',45,'Activa');
+
+INSERT INTO QUEROCHACA.OFERTA_CARRERA VALUES ('OFE5','EXT3','CAR4','Vespertina',35,'Activa');
+INSERT INTO QUEROCHACA.OFERTA_CARRERA VALUES ('OFE6','EXT3','CAR3','Nocturna',30,'Activa');
+
+
+/* ==================================================
+   CONSULTAS EN CADA SITIO
+   ================================================== */
+
+-- Carreras disponibles en HUACHI
+SELECT NOMBRE_CARRERA FROM HUACHI.CARRERAS;
+
+-- Extensiones de INGAHURCO
+SELECT NOMBRE FROM INGAHURCO.EXTENSIONES;
+
+-- Oferta de Querochaca
+SELECT ID_CAR, JORNADA, CUPO FROM QUEROCHACA.OFERTA_CARRERA;
+
+
+/* ==================================================
+   CONSULTAS GLOBALES
+   ================================================== */
+
+-- Vista global de carreras
+CREATE VIEW GLOBAL.CARRERAS AS
+SELECT * FROM HUACHI.CARRERAS
+UNION
+SELECT * FROM INGAHURCO.CARRERAS
+UNION
+SELECT * FROM QUEROCHACA.CARRERAS;
+
+-- Vista global de extensiones
+CREATE VIEW GLOBAL.EXTENSIONES AS
+SELECT * FROM HUACHI.EXTENSIONES
+UNION
+SELECT * FROM INGAHURCO.EXTENSIONES
+UNION
+SELECT * FROM QUEROCHACA.EXTENSIONES;
+
+-- Vista global de oferta de carrera
+CREATE VIEW GLOBAL.OFERTA_CARRERA AS
+SELECT * FROM HUACHI.OFERTA_CARRERA
+UNION
+SELECT * FROM INGAHURCO.OFERTA_CARRERA
+UNION
+SELECT * FROM QUEROCHACA.OFERTA_CARRERA;
+
+-- Consulta final: todas las carreras ofertadas en toda la universidad
+SELECT * FROM GLOBAL.OFERTA_CARRERA;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
